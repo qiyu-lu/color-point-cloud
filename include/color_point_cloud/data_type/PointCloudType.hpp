@@ -2,8 +2,10 @@
 
 #include <iostream>
 #include <optional>
-#include "sensor_msgs/msg/point_cloud2.hpp"
-#include "sensor_msgs/point_cloud2_iterator.hpp"
+#include "sensor_msgs/PointCloud2.h"
+#include "sensor_msgs/PointField.h"
+#include "sensor_msgs/point_cloud2_iterator.h"
+#include "geometry_msgs/TransformStamped.h"
 #include "tf2/LinearMath/Transform.h"
 
 namespace pc2_combiner
@@ -17,7 +19,7 @@ namespace pc2_combiner
         float intensity;
         unsigned short ring;
 
-        void transform(const geometry_msgs::msg::TransformStamped& t_transform)
+        void transform(const geometry_msgs::TransformStamped& t_transform)
         {
             const tf2::Quaternion rotation{ t_transform.transform.rotation.x,
                                             t_transform.transform.rotation.y,
@@ -50,7 +52,7 @@ namespace pc2_combiner
          *
          * @param t_pointcloud2 The PointCloud2 message.
          */
-        PointCloudConst(const sensor_msgs::msg::PointCloud2& t_pointcloud2)
+        PointCloudConst(const sensor_msgs::PointCloud2& t_pointcloud2)
                 : m_pointcloud2{ t_pointcloud2 }
                 , m_point_count{ m_pointcloud2.height * m_pointcloud2.width }
                 , m_current_index{ 0 }
@@ -107,7 +109,7 @@ namespace pc2_combiner
 
     private:
         // Reference of the existing PointCloud2.
-        const sensor_msgs::msg::PointCloud2& m_pointcloud2;
+        const sensor_msgs::PointCloud2& m_pointcloud2;
 
         // Number of the points in the cloud.
         const unsigned int m_point_count;
@@ -136,7 +138,7 @@ namespace pc2_combiner
          *
          * @param t_pointcloud2 The PointCloud2 message.
          */
-        PointCloud(sensor_msgs::msg::PointCloud2& t_pointcloud2)
+        PointCloud(sensor_msgs::PointCloud2& t_pointcloud2)
                 : m_pointcloud2{ t_pointcloud2 }
                 , m_point_count{ m_pointcloud2.height * m_pointcloud2.width }
                 , m_current_index{ 0 }
@@ -192,11 +194,11 @@ namespace pc2_combiner
             m_point_count = t_point_count;
             sensor_msgs::PointCloud2Modifier modifier{ m_pointcloud2 };
             modifier.resize(m_point_count);
-            modifier.setPointCloud2Fields(5, "x", 1, sensor_msgs::msg::PointField::FLOAT32, "y", 1,
-                                          sensor_msgs::msg::PointField::FLOAT32, "z", 1,
-                                          sensor_msgs::msg::PointField::FLOAT32, "intensity", 1,
-                                          sensor_msgs::msg::PointField::FLOAT32, "ring", 1,
-                                          sensor_msgs::msg::PointField::UINT16);
+            modifier.setPointCloud2Fields(5, "x", 1, sensor_msgs::PointField::FLOAT32, "y", 1,
+                                          sensor_msgs::PointField::FLOAT32, "z", 1,
+                                          sensor_msgs::PointField::FLOAT32, "intensity", 1,
+                                          sensor_msgs::PointField::FLOAT32, "ring", 1,
+                                          sensor_msgs::PointField::UINT16);
 
             m_iter_x.emplace(m_pointcloud2, "x");
             m_iter_y.emplace(m_pointcloud2, "y");
@@ -229,7 +231,7 @@ namespace pc2_combiner
 
     private:
         // Reference of the existing PointCloud2.
-        sensor_msgs::msg::PointCloud2& m_pointcloud2;
+        sensor_msgs::PointCloud2& m_pointcloud2;
 
         // Number of the points in the cloud.
         unsigned int m_point_count;

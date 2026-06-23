@@ -1,15 +1,14 @@
 # color-point-cloud
 
 Tool for colorize point cloud with images from camera. This tool takes a point cloud and
-dynamic number of images from camera via ROS2 and colorize the point cloud with the images.
+dynamic number of images from camera via ROS1 and colorize the point cloud with the images.
 
 ## Installation
 
 ### Prerequisites
 
-- ROS2 (tested with Humble)
+- ROS Noetic
 - OpenCV
-- PCL
 - Eigen3
 
 
@@ -20,7 +19,8 @@ mkdir -p ~/color-point-cloud_ws/src
 cd ~/color-point-cloud_ws/src
 git clone https://github.com/leo-drive/color-point-cloud
 cd ..
-colcon build --symlink-install
+source /opt/ros/noetic/setup.bash
+catkin_make
 ```
 
 ## Usage
@@ -28,8 +28,8 @@ colcon build --symlink-install
 ### Run
 
 ```bash
-source ~/color-point-cloud_ws/install/setup.bash
-ros2 launch color_point_cloud color_point_cloud.launch.xml
+source ~/color-point-cloud_ws/devel/setup.bash
+roslaunch color_point_cloud color_point_cloud.launch.xml
 ```
 
 ### Parameters

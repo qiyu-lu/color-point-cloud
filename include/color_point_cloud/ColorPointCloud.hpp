@@ -8,30 +8,25 @@
 #include "color_point_cloud/data_type/PointCloudType.hpp"
 #include "color_point_cloud/utils/TransformeProvider.hpp"
 
-#include <rclcpp/rclcpp.hpp>
-
-#include <sensor_msgs/msg/point_cloud2.hpp>
-#include <sensor_msgs/msg/image.hpp>
-#include <sensor_msgs/msg/camera_info.hpp>
-
-#include <tf2_ros/transform_broadcaster.h>
-#include <tf2_ros/transform_listener.h>
-#include <tf2_ros/buffer.h>
-
-#include "cv_bridge/cv_bridge.h"
+#include <ros/ros.h>
+#include <sensor_msgs/PointCloud2.h>
+#include <sensor_msgs/Image.h>
+#include <sensor_msgs/CameraInfo.h>
 
 #include <opencv2/opencv.hpp>
 
 namespace color_point_cloud {
-    class ColorPointCloud : public rclcpp::Node {
+    class ColorPointCloud {
     public:
-        explicit ColorPointCloud(const rclcpp::NodeOptions &options);
+        ColorPointCloud();
 
     private:
-        rclcpp::TimerBase::SharedPtr timer_;
+        ros::NodeHandle nh_;
+        ros::NodeHandle private_nh_;
 
-        rclcpp::Subscription<sensor_msgs::msg::PointCloud2>::SharedPtr point_cloud_subscriber_;
-        rclcpp::Publisher<sensor_msgs::msg::PointCloud2>::SharedPtr point_cloud_publisher_;
+        ros::Timer timer_;
+        ros::Subscriber point_cloud_subscriber_;
+        ros::Publisher point_cloud_publisher_;
 
         double timeout_sec_;
 
@@ -49,13 +44,13 @@ namespace color_point_cloud {
 
         std::map<std::string, CameraTypePtr> camera_type_stdmap_;
 
-        std::vector<rclcpp::Subscription<sensor_msgs::msg::Image>::SharedPtr> image_subscribers_;
-        std::vector<rclcpp::Subscription<sensor_msgs::msg::CameraInfo>::SharedPtr> camera_info_subscribers_;
+        std::vector<ros::Subscriber> image_subscribers_;
+        std::vector<ros::Subscriber> camera_info_subscribers_;
 
-        void timer_callback();
+        void timer_callback(const ros::TimerEvent &);
 
-        void point_cloud_callback(sensor_msgs::msg::PointCloud2::ConstSharedPtr msg);
+        void point_cloud_callback(const sensor_msgs::PointCloud2ConstPtr &msg);
 
-        TransformProviderConstPtr transform_provider_ptr_;
+        TransformProviderPtr transform_provider_ptr_;
     };
 } // namespace color_point_cloud

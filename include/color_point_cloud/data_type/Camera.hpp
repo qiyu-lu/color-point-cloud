@@ -6,19 +6,10 @@
 
 #include <utility>
 
-#include <rclcpp/rclcpp.hpp>
-
-#include <sensor_msgs/msg/image.hpp>
-#include <sensor_msgs/msg/camera_info.hpp>
-
-#include <geometry_msgs/msg/transform_stamped.h>
-#include <geometry_msgs/msg/detail/transform_stamped__struct.hpp>
-
-#if __has_include(<tf2_eigen/tf2_eigen.hpp>)
-#include <tf2_eigen/tf2_eigen.hpp>
-#else
+#include <sensor_msgs/Image.h>
+#include <sensor_msgs/CameraInfo.h>
+#include <geometry_msgs/TransformStamped.h>
 #include <tf2_eigen/tf2_eigen.h>
-#endif
 
 #include <Eigen/Dense>
 
@@ -40,7 +31,7 @@ namespace color_point_cloud {
 
         }
 
-        void set_cv_image(const sensor_msgs::msg::Image::ConstSharedPtr &msg, ImageType image_type) {
+        void set_cv_image(const sensor_msgs::ImageConstPtr &msg, ImageType image_type) {
             cv_bridge::CvImageConstPtr cv_ptr;
             if (image_type == ImageType::RAW) {
                 try {
@@ -65,11 +56,11 @@ namespace color_point_cloud {
             }
         }
 
-        void set_image_msg(const sensor_msgs::msg::Image::ConstSharedPtr &msg) {
+        void set_image_msg(const sensor_msgs::ImageConstPtr &msg) {
             image_msg_ = msg;
         }
 
-        void set_camera_info(const sensor_msgs::msg::CameraInfo::ConstSharedPtr &msg) {
+        void set_camera_info(const sensor_msgs::CameraInfoConstPtr &msg) {
             camera_info_ = msg;
         }
 
@@ -77,11 +68,11 @@ namespace color_point_cloud {
             return cv_image_;
         }
 
-        sensor_msgs::msg::Image::ConstSharedPtr get_image_msg() {
+        sensor_msgs::ImageConstPtr get_image_msg() {
             return image_msg_;
         }
 
-        sensor_msgs::msg::CameraInfo::ConstSharedPtr get_camera_info() {
+        sensor_msgs::CameraInfoConstPtr get_camera_info() {
             return camera_info_;
         }
 
@@ -93,50 +84,50 @@ namespace color_point_cloud {
             return is_transform_initialized_;
         }
 
-        void set_camera_utils(const sensor_msgs::msg::CameraInfo::ConstSharedPtr &msg) {
+        void set_camera_utils(const sensor_msgs::CameraInfoConstPtr &msg) {
             camera_frame_id_ = msg->header.frame_id;
             distortion_model_ = msg->distortion_model;
 
             image_width_ = msg->width;
             image_height_ = msg->height;
 
-            camera_matrix_(0, 0) = msg->k[0];
-            camera_matrix_(0, 2) = msg->k[2];
-            camera_matrix_(1, 1) = msg->k[4];
-            camera_matrix_(1, 2) = msg->k[5];
+            camera_matrix_(0, 0) = msg->K[0];
+            camera_matrix_(0, 2) = msg->K[2];
+            camera_matrix_(1, 1) = msg->K[4];
+            camera_matrix_(1, 2) = msg->K[5];
             camera_matrix_(2, 2) = 1;
 
             camera_matrix_cv_ = (cv::Mat_<double>(3, 3)
-                    << msg->k[0], 0.000000, msg->k[2], 0.000000, msg->k[4], msg->k[5], 0.000000, 0.000000, 1.000000);
+                    << msg->K[0], 0.000000, msg->K[2], 0.000000, msg->K[4], msg->K[5], 0.000000, 0.000000, 1.000000);
 
-            rectification_matrix_(0, 0) = msg->r[0];
-            rectification_matrix_(0, 1) = msg->r[1];
-            rectification_matrix_(0, 2) = msg->r[2];
-            rectification_matrix_(1, 0) = msg->r[3];
-            rectification_matrix_(1, 1) = msg->r[4];
-            rectification_matrix_(1, 2) = msg->r[5];
-            rectification_matrix_(2, 0) = msg->r[6];
-            rectification_matrix_(2, 1) = msg->r[7];
-            rectification_matrix_(2, 2) = msg->r[8];
+            rectification_matrix_(0, 0) = msg->R[0];
+            rectification_matrix_(0, 1) = msg->R[1];
+            rectification_matrix_(0, 2) = msg->R[2];
+            rectification_matrix_(1, 0) = msg->R[3];
+            rectification_matrix_(1, 1) = msg->R[4];
+            rectification_matrix_(1, 2) = msg->R[5];
+            rectification_matrix_(2, 0) = msg->R[6];
+            rectification_matrix_(2, 1) = msg->R[7];
+            rectification_matrix_(2, 2) = msg->R[8];
 
-            projection_matrix_(0, 0) = msg->p[0];
-            projection_matrix_(0, 2) = msg->p[2];
-            projection_matrix_(1, 1) = msg->p[5];
-            projection_matrix_(1, 2) = msg->p[6];
+            projection_matrix_(0, 0) = msg->P[0];
+            projection_matrix_(0, 2) = msg->P[2];
+            projection_matrix_(1, 1) = msg->P[5];
+            projection_matrix_(1, 2) = msg->P[6];
             projection_matrix_(2, 2) = 1;
 
-            distortion_matrix_(0, 0) = msg->d[0];
-            distortion_matrix_(0, 1) = msg->d[1];
-            distortion_matrix_(0, 2) = msg->d[3];
-            distortion_matrix_(0, 3) = msg->d[4];
-            distortion_matrix_(0, 4) = msg->d[2];
+            distortion_matrix_(0, 0) = msg->D[0];
+            distortion_matrix_(0, 1) = msg->D[1];
+            distortion_matrix_(0, 2) = msg->D[3];
+            distortion_matrix_(0, 3) = msg->D[4];
+            distortion_matrix_(0, 4) = msg->D[2];
 
-            distortion_matrix_cv_ = (cv::Mat_<double>(1, 5) << msg->d[0], msg->d[1], msg->d[3], msg->d[4], msg->d[2]);
+            distortion_matrix_cv_ = (cv::Mat_<double>(1, 5) << msg->D[0], msg->D[1], msg->D[3], msg->D[4], msg->D[2]);
 
             is_info_initialized_ = true;
         }
 
-        void set_lidar_to_camera_matrix(geometry_msgs::msg::TransformStamped &msg) {
+        void set_lidar_to_camera_matrix(const geometry_msgs::TransformStamped &msg) {
             Eigen::Affine3d affine_lidar_to_camera_matrix = tf2::transformToEigen(msg);
 
             lidar_to_camera_matrix_ = Eigen::Matrix4d::Identity();
@@ -213,8 +204,8 @@ namespace color_point_cloud {
 
         cv::Mat cv_image_;
 
-        sensor_msgs::msg::Image::ConstSharedPtr image_msg_;
-        sensor_msgs::msg::CameraInfo::ConstSharedPtr camera_info_;
+        sensor_msgs::ImageConstPtr image_msg_;
+        sensor_msgs::CameraInfoConstPtr camera_info_;
 
         bool is_info_initialized_;
         bool is_transform_initialized_;

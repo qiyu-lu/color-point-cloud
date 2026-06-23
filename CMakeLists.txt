@@ -1,4 +1,4 @@
-cmake_minimum_required(VERSION 3.8)
+cmake_minimum_required(VERSION 3.0.2)
 project(color_point_cloud)
 
 set(CMAKE_CXX_STANDARD 17)
@@ -6,34 +6,34 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
 find_package(OpenCV REQUIRED)
 find_package(Eigen3 REQUIRED)
+find_package(catkin REQUIRED COMPONENTS
+        roscpp
+        sensor_msgs
+        geometry_msgs
+        cv_bridge
+        tf2
+        tf2_ros
+        tf2_eigen
+)
 
-find_package(ament_cmake REQUIRED)
-find_package(rclcpp REQUIRED)
-find_package(sensor_msgs REQUIRED)
-find_package(geometry_msgs REQUIRED)
-find_package(cv_bridge REQUIRED)
-find_package(tf2_ros REQUIRED)
-find_package(tf2_eigen REQUIRED)
+catkin_package(
+        INCLUDE_DIRS include
+        CATKIN_DEPENDS roscpp sensor_msgs geometry_msgs cv_bridge tf2 tf2_ros tf2_eigen
+)
 
-include_directories(include
-    ${OpenCV_INCLUDE_DIRS}
-    ${EIGEN3_INCLUDE_DIRS}
+include_directories(
+        include
+        ${catkin_INCLUDE_DIRS}
+        ${OpenCV_INCLUDE_DIRS}
+        ${EIGEN3_INCLUDE_DIRS}
 )
 
 add_executable(color_point_cloud
         src/color_point_cloud_node.cpp
         src/ColorPointCloud.cpp)
 
-ament_target_dependencies(color_point_cloud
-        rclcpp
-        sensor_msgs
-        geometry_msgs
-        cv_bridge
-        tf2_ros
-        tf2_eigen
-)
-
 target_link_libraries(color_point_cloud
+        ${catkin_LIBRARIES}
         ${OpenCV_LIBRARIES}
         ${EIGEN3_LIBRARIES}
 )
@@ -41,10 +41,11 @@ target_link_libraries(color_point_cloud
 install(DIRECTORY
         launch
         config
-        DESTINATION share/${PROJECT_NAME}/
+        DESTINATION ${CATKIN_PACKAGE_SHARE_DESTINATION}
 )
 
-install(TARGETS color_point_cloud
-        DESTINATION lib/${PROJECT_NAME})
+install(DIRECTORY include/${PROJECT_NAME}/
+        DESTINATION ${CATKIN_PACKAGE_INCLUDE_DESTINATION})
 
-ament_package()
+install(TARGETS color_point_cloud
+        RUNTIME DESTINATION ${CATKIN_PACKAGE_BIN_DESTINATION})
