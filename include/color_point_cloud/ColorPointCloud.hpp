@@ -54,7 +54,7 @@ namespace color_point_cloud {
 
         void timer_callback();
 
-        void point_cloud_callback(const sensor_msgs::msg::PointCloud2::ConstSharedPtr &msg);
+        void point_cloud_callback(sensor_msgs::msg::PointCloud2::ConstSharedPtr msg);
 
         TransformProviderConstPtr transform_provider_ptr_;
     };

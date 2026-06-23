@@ -52,14 +52,14 @@ namespace color_point_cloud {
 
                 this->image_subscribers_.push_back(this->create_subscription<sensor_msgs::msg::Image>(
                         image_topic, rclcpp::SensorDataQoS(),
-                        [this, image_topic, camera_topic](const sensor_msgs::msg::Image::ConstSharedPtr &msg) {
+                        [this, image_topic, camera_topic](sensor_msgs::msg::Image::ConstSharedPtr msg) {
                             // RCLCPP_INFO(this->get_logger(), "Received image on topic %s", camera_topic.c_str());
                             camera_type_stdmap_[camera_topic]->set_image_msg(msg);
                         }));
 
                 this->camera_info_subscribers_.push_back(this->create_subscription<sensor_msgs::msg::CameraInfo>(
                         camera_info_topic, rclcpp::SensorDataQoS(), [this, camera_info_topic, camera_topic](
-                                const sensor_msgs::msg::CameraInfo::ConstSharedPtr &msg) {
+                                sensor_msgs::msg::CameraInfo::ConstSharedPtr msg) {
                             // RCLCPP_INFO(this->get_logger(), "Received camera_info on topic %s", camera_topic.c_str());
                             camera_type_stdmap_[camera_topic]->set_camera_info(msg);
                         }));
@@ -109,7 +109,7 @@ namespace color_point_cloud {
         }
     }
 
-    void ColorPointCloud::point_cloud_callback(const sensor_msgs::msg::PointCloud2::ConstSharedPtr &msg) {
+    void ColorPointCloud::point_cloud_callback(sensor_msgs::msg::PointCloud2::ConstSharedPtr msg) {
 
         sensor_msgs::msg::PointCloud2 cloud_color_msg;
         std::for_each(camera_type_stdmap_.begin(), camera_type_stdmap_.end(),

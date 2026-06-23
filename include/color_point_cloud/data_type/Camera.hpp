@@ -14,7 +14,11 @@
 #include <geometry_msgs/msg/transform_stamped.h>
 #include <geometry_msgs/msg/detail/transform_stamped__struct.hpp>
 
+#if __has_include(<tf2_eigen/tf2_eigen.hpp>)
 #include <tf2_eigen/tf2_eigen.hpp>
+#else
+#include <tf2_eigen/tf2_eigen.h>
+#endif
 
 #include <Eigen/Dense>
 
@@ -238,4 +242,3 @@ namespace color_point_cloud {
     typedef std::shared_ptr<const CameraType> CameraTypeConstPtr;
 
 } // namespace color_point_cloud
-
